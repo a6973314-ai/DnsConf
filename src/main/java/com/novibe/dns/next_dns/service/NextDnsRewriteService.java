@@ -43,6 +43,7 @@ public class NextDnsRewriteService {
         }
 
         List<String> outdatedIds = new ArrayList<>();
+        List<String> staleIds = new ArrayList<>();
         List<String> ignoredIds = new ArrayList<>();
 
         for (RewriteDto existingRewrite : existingRewrites) {
@@ -54,7 +55,9 @@ public class NextDnsRewriteService {
                 continue;
             }
             CreateRewriteDto request = newRewriteRequests.get(domain);
-            if (nonNull(request) && !request.content().equals(oldIp)) {
+            if (request == null) {
+                staleIds.add(existingRewrite.id());
+            } else if (!request.content().equals(oldIp)) {
                 outdatedIds.add(existingRewrite.id());
             } else {
                 newRewriteRequests.remove(domain);
@@ -65,6 +68,10 @@ public class NextDnsRewriteService {
         if (!outdatedIds.isEmpty()) {
             Log.io("Removing %s outdated rewrites from NextDNS".formatted(outdatedIds.size()));
             nextDnsRewriteClient.deleteRewritesByIds(outdatedIds);
+        }
+        if (!staleIds.isEmpty()) {
+            Log.io("Removing %s rewrites absent from the current source list".formatted(staleIds.size()));
+            nextDnsRewriteClient.deleteRewritesByIds(staleIds);
         }
         if (!ignoredIds.isEmpty()) {
             Log.io("Removing %s excluded rewrites from NextDNS".formatted(ignoredIds.size()));
