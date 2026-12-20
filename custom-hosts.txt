@@ -112,6 +112,7 @@
 
 # Microsoft Copilot only
 31.58.216.201 copilot.microsoft.com
+31.58.216.201 copilot.cloud.microsoft
 31.58.216.201 edgeservices.bing.com
 31.58.216.201 sydney.bing.com
 
